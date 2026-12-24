@@ -17,7 +17,7 @@ description: 分析新能源货车保险业务数据，识别高风险机构和�
 ## 立即使用
 
 ```python
-# 快速分析流程
+# 在仓库根目录或 scripts/ 目录所在 PYTHONPATH 下运行
 from analyze_new_energy_trucks import NewEnergyTruckAnalyzer
 
 analyzer = NewEnergyTruckAnalyzer(
@@ -26,16 +26,17 @@ analyzer = NewEnergyTruckAnalyzer(
     end_week=43
 )
 
-# 加载数据
+# 1. 加载数据
 available_weeks, missing_weeks = analyzer.load_data()
 
-# 计算指标
+# 2. 计算周度与多维指标
 weekly_kpis = analyzer.calculate_weekly_kpis()
-
-# 分析区域
 regional_analysis = analyzer.analyze_regional_performance()
+business_analysis = analyzer.analyze_business_types()
+trend_analysis = analyzer.analyze_trend(weekly_kpis)
+problem_weeks = analyzer.identify_problem_weeks(weekly_kpis)
 
-# 生成报告
+# 3. 生成报告
 report = analyzer.generate_report(
     weekly_kpis,
     regional_analysis,
@@ -45,7 +46,9 @@ report = analyzer.generate_report(
 )
 ```
 
-## 关键指标阈值
+## 关键指标阈值（速查）
+
+> 口径提示：下表为新能源货车专项 4 档速查区间；[reference/risk_thresholds.md](reference/risk_thresholds.md) 使用 6 档标准，`generate_report_v2.py` 使用 5 档标准。具体报告采用何种分档须在报告中注明口径，口径未决时先向用户确认，详见 [AGENTS.md](../../../AGENTS.md)。
 
 | 指标 | 良好 | 关注 | 预警 | 高危 |
 |-----|------|------|------|------|
@@ -101,7 +104,9 @@ if current_avg_claim > period_avg * 1.5:
 - 交三险（交强险第三者）
 - 单独险别
 
-## 输出报告结构
+## 输出报告结构（可按任务裁剪）
+
+报告须保留核心业务契约（结论摘要、数据口径与周期说明、趋势/机构/业务定位、可验证风险与建议），以下为 `scripts/analyze_new_energy_trucks.py` 默认输出结构参考，非固定话术或强制标题门禁：
 
 ```markdown
 # 新能源货车分析报告 - {年份}第{X-Y}周
@@ -217,19 +222,21 @@ if claim_frequency > 100:
 - [ ] 单周赔付率增幅 > 20%
 - [ ] 连续3周恶化趋势
 
-## 参考资源
+## 参考资源与副本同步
 
 详细参考文档：
-- `reference/kpi_definitions.md` - KPI定义和计算公式
-- `reference/risk_thresholds.md` - 风险阈值标准
-- `reference/new_energy_insights.md` - 新能源车险行业洞察
+- [reference/kpi_definitions.md](reference/kpi_definitions.md) - KPI 定义和计算公式
+- [reference/risk_thresholds.md](reference/risk_thresholds.md) - 风险阈值标准（6 档）
+- [AGENTS.md](../../../AGENTS.md) - 仓级口径差异与安全边界
 
 工具脚本：
-- `scripts/analyze_new_energy_trucks.py` - 主分析脚本
-- `scripts/data_validator.py` - 数据验证工具
+- [scripts/analyze_new_energy_trucks.py](scripts/analyze_new_energy_trucks.py) - 主分析脚本（与仓库根目录 [analyze_new_energy_trucks.py](../../../analyze_new_energy_trucks.py) 保持同步，修改时须同步两处或先确认是否收归单一入口）
+
+**入口缺失处理**：若缺少输入目录或部分周次 CSV，`load_data()` 会返回缺失周次列表；当所有目标周次均缺失时须直接报告数据缺失阻断，不得编造数据或指标。
 
 ## 更新日志
 
+- v1.1 (2026-12-24): 补齐快速开始调用链、移除不存在的本地资源引用、标注多档阈值口径差异及根目录脚本同步关系。
 - v1.0 (2025-11-04): 初始版本
   - 基础分析框架
   - 周度趋势跟踪
