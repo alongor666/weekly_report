@@ -3,3 +3,7 @@
 
 # Ignore ZIP files
 *.zip
+
+# Ignore Python bytecode cache
+__pycache__/
+*.py[cod]

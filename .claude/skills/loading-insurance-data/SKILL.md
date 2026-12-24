@@ -59,7 +59,7 @@ for week in weeks:
 
 ## 数据文件结构
 
-### 文件命名规范
+### 文件命名与实际路径
 
 ```
 {YEAR}保单第{WEEK}周变动成本明细表.csv
@@ -68,6 +68,11 @@ for week in weeks:
 - 2025保单第28周变动成本明细表.csv
 - 2025保单第43周变动成本明细表.csv
 ```
+
+注意当前仓库脚本的默认读取目录差异（以源码为准）：
+- `generate_report_v2.py` 与 `generate_report.py` 默认从**当前工作目录 `.`** 查找 CSV。
+- `analyze_new_energy_trucks.py` 默认从 **`2025年保单/`** 查找 CSV。
+- 上述脚本均固定使用 `encoding='utf-8-sig'`，未实现 `GBK`/`GB2312` 自动回退。
 
 ### 关键字段
 
@@ -243,9 +248,9 @@ df['signed_premium_yuan'] = pd.to_numeric(
 **解决**: 按需加载或只读取必要列
 
 ```python
-# 只读取需要的列
+# 只读取需要的列（使用原始 CSV 列名）
 usecols = [
-    'policy_year',
+    'policy_start_year',
     'third_level_organization',
     'signed_premium_yuan',
     'matured_premium_yuan',
@@ -296,18 +301,19 @@ for week in weeks:
     gc.collect()
 ```
 
-## 参考资源
+## 参考资源与缺失降级
 
-脚本工具:
-- `scripts/quick_load.py` - 快速数据加载工具
-- `scripts/data_validator.py` - 数据质量检查工具
+当前本技能目录下仅维护 `SKILL.md`，尚未单独拆分 `scripts/` 或 `reference/` 子目录。涉及加载实现与字段约束时，直接使用仓库内真实存在的母本入口：
 
-参考文档:
-- `reference/data_schema.md` - 完整字段说明
-- `reference/data_quality_rules.md` - 数据质量标准
+- 字段架构（26 字段规范）: [data_architecture.md](../../../参考文档/03_technical_design/data_architecture.md)
+- 现行加载实现（`InsuranceDataLoaderV2`）: [generate_report_v2.py](../../../generate_report_v2.py)
+- 仓级口径与边界说明: [AGENTS.md](../../../AGENTS.md)
+
+**入口缺失处理**：若所需数据文件或参考文档不存在，直接报告缺失路径与阻断原因，不得假设本技能下存在未创建的辅助脚本，也不得伪造样例结果替代真实校验。
 
 ## 更新日志
 
+- v1.1 (2026-12-24): 修正 `usecols` 列名（`policy_start_year`），移除不存在的本地文件引用并补充真实替代路径与脚本目录/编码事实。
 - v1.0 (2025-11-04): 初始版本
   - 基础加载功能
   - 智能周期检测
